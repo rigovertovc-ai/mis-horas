@@ -88,11 +88,11 @@ const tot=k=>listaDias(k).reduce((a,[,d])=>a+red(d.t||0),0),gan=k=>Math.round(to
 const cobr=k=>(mes(k).pagos||[]).reduce((a,x)=>a+x.e,0),nDias=k=>listaDias(k).filter(([,d])=>!d.off).length;
 const hueco=js=>{const o=js.filter(j=>j.a!=null).sort((x,y)=>x.a-y.a);let g=false;for(let i=1;i<o.length;i++)if(o[i].a-o[i-1].b>=30)g=true;return g};
 async function guarda(k,parche,crea){
-  if(!db||!listo||ocupado)return false;ocupado=true;
+  if(!db||!listo||ocupado)return false;ocupado=true;if(parche.pagos)parche={...parche,pu:Date.now()};
   try{const r=db.doc('meses/'+k);if(meses[k])await r.update(parche);else await r.set({dias:{},pagos:[],...parche});return true}
   catch(e){toast(local?'Este móvil no deja guardar aquí. Avisa a tu hijo.':'No se ha guardado. Mira si tienes internet y prueba otra vez.');return false}
   finally{ocupado=false}}
-const ponDia=(s,d)=>guarda(s.slice(0,7),{dias:{[s.slice(8)]:d?{off:!!d.off,t:d.t,c:d.c,jobs:d.jobs,n:d.n||'',man:d.man||0,v:1}:{off:false,t:0,c:0,jobs:[],n:'',man:0,v:0}}});
+const ponDia=(s,d)=>guarda(s.slice(0,7),{dias:{[s.slice(8)]:d?{off:!!d.off,t:d.t,c:d.c,jobs:d.jobs,n:d.n||'',man:d.man||0,v:1,u:Date.now()}:{off:false,t:0,c:0,jobs:[],n:'',man:0,v:0,u:Date.now()}}});
 async function cambia(s,nuevo,msg){const antes=dia(s);const ok=await ponDia(s,nuevo);if(ok)toast(msg,()=>ponDia(s,antes));return ok}
 function toast(m,f){undo=f;$('#toast').innerHTML='<span>'+esc(m)+'</span>'+(f?'<button data-a="undo">Deshacer</button>':'');$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,8000)}
 const ico={ap:'<path d="M6 40l3-12L32 5l9 9-23 23z" fill="#fff"/><path d="M9 28l9 9" stroke="#b00d68" stroke-width="3"/><path d="M6 40l2-7 5 5z" fill="#ffc928"/>',pg:'<rect x="2" y="10" width="42" height="26" rx="4" fill="#14663a"/><circle cx="23" cy="23" r="8" fill="#fff8ea"/><circle cx="9" cy="23" r="3" fill="#fff8ea"/><circle cx="37" cy="23" r="3" fill="#fff8ea"/>',nt:'<rect x="8" y="3" width="30" height="40" rx="4" fill="#1f5fa8"/><path d="M14 14h18M14 22h18M14 30h11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'};
@@ -105,7 +105,7 @@ ini(){const k=hoy().slice(0,7),g=gan(k),pen=Object.keys(meses).filter(m=>m<k&&nD
  +(local&&primera()?'<section class="card av stack"><p><b>El cuaderno está vacío. Si ya tenías cosas apuntadas, no apuntes nada y avisa a tu hijo.</b></p>'+btn('meter','Meter una copia','fuc')+btn('visto','Empezar de cero')+'</section>':'')+'<section class="card gana"><p><b>Vas a cobrar</b></p><p class="num">'+euro(g)+'</p><p><b>'+horas(tot(k))+' · '+nDias(k)+(nDias(k)===1?' día':' días')+'</b></p>'+(cobr(k)?'<p>Ya te han dado '+euro(cobr(k))+'</p>':'')+'</section>'
  +pen.map(m=>'<section class="card av"><p><b>'+nomMes(m)+' sin cobrar: '+euro(gan(m))+'</b></p></section>').join('')
  +'<nav class="stack">'+btn('apuntar',sv(ico.ap)+'Apuntar','big fuc')+btn('ir',flor(2)+'Mis días','big hoja','dias')+btn('ir',sv(ico.pg)+'Mis pagos','big sol','pagos')
- +(h&&h.jobs.length?btn('nota',sv(ico.nt)+'Nota de hoy','big bl',hoy()):'')+'</nav>'+btn('ir','Ajustes','bl','ajustes')},
+ +(h&&h.jobs.length?btn('nota',sv(ico.nt)+'Nota de hoy','big bl',hoy()):'')+'</nav>'+btn('ir','Ajustes','bl','ajustes')+nbTxt()},
 cuando(){const h=hoy();return cab('¿Qué día?')+'<div class="stack">'+btn('dia','Hoy<br>'+nomDia(h),'big fuc',h)+btn('dia','Ayer<br>'+nomDia(mueve(h,-1)),'big hoja',mueve(h,-1))
  +'<label class="card">Otro día<input type="date" id="otro" max="'+h+'">'+btn('otrodia','Usar este día','sol')+'</label>'+btn('libre','Hoy no trabajé','bl',h)+'</div>'},
 donde(){const n={};Object.keys(meses).sort().forEach(k=>listaDias(k).forEach(([s,d])=>d.jobs.forEach(j=>{const o=n[j.p]??={c:0,u:''};o.c++;o.u=s})));
@@ -139,7 +139,7 @@ nota(){const s=S.d,d=dia(s);if(!d)return V.dia();const f=s.slice(8)+'/'+s.slice(
  +bEnviar('Enviar'+quien(),'envnota',s)+btn('copianota','Copiar','bl',s)},
 cuenta(){const k=S.c,p=cobr(k),f=dif(k);return cab('Cuenta de '+nomMes(k).toLowerCase(),'ir',S.cd||'pagos')+'<section class="card cta">'+listaDias(k).filter(([,d])=>!d.off).map(([s,d])=>'<div><p><span>'+nomDia(s).replace(/ de .*/,'')+'</span><b>'+horas(red(d.t))+'</b></p><p style="white-space:pre-line">'+esc(detalle(d).replace(/^- /gm,''))+'</p></div>').join('')
  +'<div class="fin"><p><span>Total</span><b>'+horas(tot(k))+'</b></p><p><span>Precio por hora</span><b>'+euro(precio())+'</b></p><p style="font-size:1.35rem"><b>Te toca</b><b>'+euro(gan(k))+'</b></p>'+(p?'<p><span>Te dieron</span><b>'+euro(p)+'</b></p>'+(frase(f)?'<p style="font-size:1.35rem"><b>'+frase(f)+'</b><b>'+euro(f)+'</b></p>':''):'')+'</div></section>'+bEnviar('Enviar'+quien(),'envcuenta',k)+btn('copiacuenta','Copiar','bl',k)},
-oculto(){return cab('Copia de seguridad','ir','ajustes')+'<div class="stack"><p>Guarda todas las horas y los pagos en un archivo. Hazlo una vez al mes y mándatelo.</p>'+btn('bajar','Guardar copia','big fuc')+btn('copiatodo','Copiar como texto')
+oculto(){return cab('Copia de seguridad','ir','ajustes')+'<div class="stack"><section class="card stack"><h2>Copia automática en internet</h2>'+(nb?'<p><b>'+(nb.mal?'No se ha podido copiar.':'Funciona.')+'</b> Última copia: '+(nb.ok?new Date(nb.ok).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}):'ninguna')+'</p>'+btn('ahora','Copiar ahora')+'<p>Quien tenga el enlace privado puede ver y cambiar todas las horas. Guárdalo bien y no lo compartas.</p>'+btn('enlace','Guardar el enlace privado','sol'):'<p>Cada cambio se guardará también en internet, solo.</p>'+btn('activa','Activar','big fuc'))+'</section><h2>Copia en un archivo</h2>'+btn('bajar','Guardar copia','big fuc')+btn('copiatodo','Copiar como texto')
  +'<section class="card stack"><h2>Recuperar una copia</h2><label>Elige el archivo<input type="file" id="fcopia" accept=".json,.txt,application/json,text/plain"></label><label>O pega aquí el texto<textarea id="tcopia"></textarea></label>'+(S.rec?'<p class="av card"><b>Se cambiarán los datos de ahora por los de la copia: '+esc(S.rec.txt)+'.</b></p>'+btn('sirec','Sí, recuperar','big fuc')+btn('norec','No, dejarlo como está'):btn('rec','Recuperar'))+'</section></div>'},
 pagos(){return cab('Mis pagos')+btn('ir','+ Apuntar un pago','big fuc','pago')+Object.keys(meses).filter(k=>nDias(k)||cobr(k)).sort().reverse().map(k=>{const g=gan(k),c=cobr(k),f=Math.round((g-c)*100)/100,p=mes(k).pagos||[];
  return '<section class="card stack'+(p.length&&f>=10?' av':'')+'"><h2>'+nomMes(k)+'</h2><p>Te toca <b>'+euro(g)+'</b> por '+horas(tot(k))+'</p>'+(p.length?'<p>Te dieron <b>'+euro(c)+'</b></p><p style="font-size:1.25rem"><b>'+(f>=1?'Faltan '+euro(f):f<=-1?'Te dieron '+euro(f)+' de más':'Está bien pagado')+'</b></p>':'<p style="font-size:1.25rem"><b>Sin cobrar</b></p>')+(nDias(k)?btn('cuenta','Ver la cuenta','sol',k):'')
@@ -197,24 +197,47 @@ copiatodo(){copia(copiaTxt())},
 async rec(){try{const f=$('#fcopia').files[0],o=JSON.parse(f?await f.text():$('#tcopia').value),ks=Object.keys(o.meses);if(!ks.length||!ks.every(k=>/^\d{4}-\d\d$/.test(k)&&o.meses[k].dias))throw 0;let n=0;for(const k of ks)n+=Object.values(o.meses[k].dias).filter(d=>d.v&&!d.off).length;S.rec={o,txt:n+' días trabajados, '+ks.length+' meses'};pinta(1);scrollTo(0,9e4)}catch(e){toast('Eso no es una copia de esta app.')}},
 meter(){ir('oculto',{rec:null})},
 norec(){S.rec=null;pinta(1)},
-async sirec(){const o=S.rec.o;S.rec=null;try{for(const k in o.meses)await db.doc('meses/'+k).set({dias:o.meses[k].dias,pagos:o.meses[k].pagos||[]});if(o.ajustes)await db.doc('ajustes/general').set(o.ajustes);ir('ini');toast('Copia recuperada.')}catch(e){toast('No se ha recuperado entera. Prueba otra vez.')}},
+async sirec(){const o=S.rec.o,u=Date.now(),n={meses:{},ajustes:{...(o.ajustes||cfg),u}};S.rec=null;
+ for(const k of new Set([...Object.keys(meses),...Object.keys(o.meses)])){const d={};for(const x in mes(k).dias)d[x]={off:false,t:0,c:0,jobs:[],n:'',man:0,v:0,u};for(const x in o.meses[k]?.dias)d[x]={...o.meses[k].dias[x],u};n.meses[k]={dias:d,pagos:o.meses[k]?.pagos||[],pu:u}}
+ try{db.pon(n);pide();ir('ini');toast('Copia recuperada.')}catch(e){toast('No se ha podido recuperar.')}},
+async activa(){if(!Object.keys(meses).length)return toast('Primero mete la copia con las horas.');const c=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');try{if(!await rpc('cuaderno_crear',{clave:c}))return toast('Ya hay un cuaderno en internet. Abre el enlace privado.');nb={c};ponNb();await sinc();pinta(1);toast(nb.ok?'Activada. Ahora guarda el enlace privado.':'Creada, pero aún no se ha copiado. Se probará otra vez.')}catch(e){toast('No hay conexión. Prueba otra vez.')}},
+enlace(){const t=location.origin+location.pathname+'#k='+nb.c;navigator.share?manda(t):copia(t)},
+async ahora(){await sinc();pinta();toast(nb.mal?'No se ha podido copiar ahora.':'Copia al día.')},
 async visto(){try{await db.doc('ajustes/general').set({...cfg});ir('ini')}catch(e){toast('Este móvil no deja guardar aquí. Avisa a tu hijo.')}},
 async guardapago(){const e=num($('#imp').value),k=$('#pm').value;if(!(e>0))return toast('Escribe cuánto te dieron.');const a=mes(k).pagos||[],f=$('#pf').value;if(await guarda(k,{pagos:[...a,{e,f}]})){ir('pagos');toast('Pago guardado.',()=>guarda(k,{pagos:a}))}},
 borrap(id){S.bp=id;const y=scrollY;pinta();scrollTo(0,y)},async siborrap(id){const [k,i]=id.split('|'),a=mes(k).pagos;S.bp=null;if(await guarda(k,{pagos:a.filter((_,n)=>n!==+i)})){pinta();toast('Pago borrado.',()=>guarda(k,{pagos:a}))}},
-async guardacfg(){const r=num($('#cr').value);if(!(r>0))return toast('El precio no es válido.');const c={rate:r,redondeo:$('#cx').checked,nombre:$('#cn').value.trim(),jefa:$('#cj').value.trim()};try{await db.doc('ajustes/general').set(c);cfg=c;ir('ini');toast('Guardado.')}catch(e){toast('No se ha guardado. Prueba otra vez.')}}
+async guardacfg(){const r=num($('#cr').value);if(!(r>0))return toast('El precio no es válido.');const c={rate:r,redondeo:$('#cx').checked,nombre:$('#cn').value.trim(),jefa:$('#cj').value.trim(),u:Date.now()};try{await db.doc('ajustes/general').set(c);cfg=c;ir('ini');toast('Guardado.')}catch(e){toast('No se ha guardado. Prueba otra vez.')}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){e.preventDefault();A[b.dataset.a](b.dataset.v)}});
 try{document.documentElement.dataset.k=localStorage.getItem('k')||0}catch(e){}
 const quieto=()=>['conf','donde','cuando','pago','ajustes','hora','oculto'].includes(S.v);
+// Copia en internet: se junta día a día y gana siempre el cambio más nuevo
+const NU='https://riggijdgaznpksaliwkr.supabase.co/rest/v1/rpc/',NK='sb_publishable_LkBpHTyGSKHhKJku4lQ0hQ_vViUC1K1',CN='mis-horas-nube';
+let nb=null,enM=false,otra=false,tp;try{nb=JSON.parse(localStorage.getItem(CN))}catch(e){}
+const ponNb=()=>{try{localStorage.setItem(CN,JSON.stringify(nb))}catch(e){}};
+const nbTxt=()=>{if(!nb)return '';const d=Math.floor((Date.now()-(nb.ok||nb.ini||Date.now()))/864e5);return d>=3&&nb.mal?'<p class="card av"><b>La copia de internet lleva '+d+' días parada. Puedes seguir apuntando, pero avisa a tu hijo.</b></p>':'<p style="text-align:center">'+(nb.mal?'Guardado en el móvil. Se copiará cuando haya internet.':'Guardado también en internet')+'</p>'};
+async function rpc(f,b){const x=new AbortController(),t=setTimeout(()=>x.abort(),15000);try{const r=await fetch(NU+f,{method:'POST',headers:{apikey:NK,'content-type':'application/json'},body:JSON.stringify(b),signal:x.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const can=x=>x&&typeof x==='object'?Array.isArray(x)?'['+x.map(can)+']':'{'+Object.keys(x).sort().map(k=>k+':'+can(x[k]))+'}':JSON.stringify(x);
+const nuevo=(a,b)=>!a?b:!b?a:(a.u||0)>(b.u||0)?a:b;
+const junta=(id,a,b)=>{if(!a||!b)return a||b;if(id==='ajustes')return nuevo(a,b);const d={};for(const k of new Set([...Object.keys(a.dias||{}),...Object.keys(b.dias||{})]))d[k]=nuevo(a.dias?.[k],b.dias?.[k]);const p=(a.pu||0)>(b.pu||0)?a:b;return {dias:d,pagos:p.pagos||[],...(p.pu?{pu:p.pu}:{})}};
+const pide=()=>{if(nb){clearTimeout(tp);tp=setTimeout(sinc,1200)}};
+async function sinc(){if(!nb||!db?.todo)return;if(enM){otra=true;return}enM=true;
+ try{for(let i=0,choque=true;choque;i++){if(i>4)throw 0;choque=false;const r=await rpc('hojas_leer',{clave:nb.c});if(!r)throw Error('clave');const L=db.todo(),S0={...L.meses,ajustes:L.ajustes},R=r.hojas,F={};
+  for(const id of new Set([...Object.keys(S0),...Object.keys(R)])){F[id]=junta(id,S0[id],R[id]?.d);if(!R[id]||can(F[id])!==can(R[id].d)){const v=await rpc('hoja_guardar',{clave:nb.c,hoja:id,datos:F[id],ver:R[id]?.v||0});if(v<0)throw 0;if(!v)choque=true}}
+  const A=db.todo(),n={meses:{},ajustes:junta('ajustes',A.ajustes,F.ajustes)};for(const k of new Set([...Object.keys(A.meses),...Object.keys(F)]))if(k!=='ajustes')n.meses[k]=junta(k,A.meses[k],F[k]);if(can(n)!==can(A)||primera())db.pon(n)}
+  nb.ok=Date.now();nb.mal=0}catch(e){nb.mal=1;nb.ini??=Date.now()}
+ enM=false;ponNb();if(S.v==='ini'&&listo){const y=scrollY;pinta();scrollTo(0,y)}if(otra){otra=false;pide()}}
+async function llave(){const k=/^#k=([0-9a-f]{48})$/.exec(location.hash);if(!k)return;history.replaceState(null,'',location.pathname);if(nb&&nb.c!==k[1])return toast('Este móvil ya tiene otro cuaderno conectado.');if(!nb){nb={c:k[1]};await sinc();if(!nb.ok){nb=null;try{localStorage.removeItem(CN)}catch(e){}pinta();return toast('No se ha podido conectar. Mira si tienes internet y abre el enlace otra vez.')}ponNb();toast('Conectado. Ya puedes ver las horas.')}}
+addEventListener('hashchange',llave);addEventListener('online',pide);document.addEventListener('visibilitychange',()=>{document.hidden||pide()});
 // Versión de archivo: mismos datos, guardados en el propio móvil
 const CL='mis-horas-v1',primera=()=>{try{return !localStorage.getItem(CL)}catch(e){return true}};
 function cajon(){const lee=()=>{try{const g=localStorage.getItem(CL);if(g)return JSON.parse(g)}catch(e){}return null},ini=JSON.parse($(EL).textContent);let m=lee()||ini;const oy=[];
  const une=(a,b)=>{for(const k in b)if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k])une(a[k],b[k]);else a[k]=b[k]},cl=x=>JSON.parse(JSON.stringify(x)),md={fromCache:false};
  const parte=p=>{const [c,id]=p.split('/');return c==='meses'?[m.meses,id]:[m,'ajustes']};
- const esc1=(p,f)=>{const n=cl(lee()||m),v=m;m=n;try{const [o,i]=parte(p);f(o,i);localStorage.setItem(CL,JSON.stringify(m))}catch(e){m=v;throw e}oy.forEach(f=>f())};
+ const esc1=(p,f)=>{const n=cl(lee()||m),v=m;m=n;try{const [o,i]=parte(p);f(o,i);localStorage.setItem(CL,JSON.stringify(m))}catch(e){m=v;throw e}oy.forEach(f=>f());pide()};
  addEventListener('storage',e=>{if(e.key===CL&&e.newValue){m=JSON.parse(e.newValue);oy.forEach(f=>f())}});
  try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
- return {doc:p=>({set:async d=>esc1(p,(o,i)=>o[i]=cl(d)),update:async d=>esc1(p,(o,i)=>une(o[i],cl(d))),onSnapshot(n){const f=()=>{const [o,i]=parte(p);n({exists:!!o[i],data:()=>o[i],metadata:md})};oy.push(f);f()}}),
+ return {todo:()=>cl(lee()||m),pon(n){localStorage.setItem(CL,JSON.stringify(n));m=cl(n);oy.forEach(f=>f())},doc:p=>({set:async d=>esc1(p,(o,i)=>o[i]=cl(d)),update:async d=>esc1(p,(o,i)=>une(o[i],cl(d))),onSnapshot(n){const f=()=>{const [o,i]=parte(p);n({exists:!!o[i],data:()=>o[i],metadata:md})};oy.push(f);f()}}),
  collection:()=>({onSnapshot(n){const f=()=>n({docs:Object.keys(m.meses).map(id=>({id,data:()=>m.meses[id]})),metadata:md});oy.push(f);f()}})}}
 async function abre(){
  const t=setTimeout(()=>{if(!listo){fallo='No se puede abrir tu cuaderno todavía. Mira si tienes internet.';pinta()}},10000);
@@ -222,7 +245,7 @@ async function abre(){
  if(!db){clearTimeout(t);fallo='Para ver tus horas, entra en Claude con tu cuenta y abre esta página otra vez.';return pinta()}
  const err=()=>{clearTimeout(t);listo=false;fallo='Se ha cortado la conexión. Cierra esta página y ábrela otra vez.';pinta()};
  db.collection('meses').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());meses=o;const pri=!listo;if(!q.metadata.fromCache){listo=true;fallo='';clearTimeout(t)}if(listo&&(pri||!quieto())){const y=scrollY;pinta();scrollTo(0,y)}},err);
- db.doc('ajustes/general').onSnapshot(d=>{cfg=d.data()||{};if(listo&&!quieto())pinta()},()=>{});
+ db.doc('ajustes/general').onSnapshot(d=>{cfg=d.data()||{};if(listo&&!quieto())pinta()},()=>{});llave();pide();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{const c=JSON.parse(JSON.stringify(S));if(S.v==='conf'&&$('#det'))c.w.x=$('#det').value;return c});
 if(hot?.ready)hot.ready(d=>{if(d&&V[d.v])S=d;abre()});else abre();
