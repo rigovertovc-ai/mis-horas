@@ -49,6 +49,11 @@ svg{display:block}
 .av{background:var(--rosa);border-color:var(--fuc)}
 .ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.ops button{padding:6px 2px;font-size:1.25rem;background:#fff;border:3px solid var(--linea);min-height:62px}
 .ops button[aria-pressed=true]{background:var(--fuc);color:#fff;border-color:var(--fuc)}
+body[data-v=hora] .flores{display:none}body[data-v=hora] main{gap:10px;padding-bottom:12px}body[data-v=hora] h1{font-size:min(1.5rem,6.4vw)}body[data-v=hora] .barra{padding-top:10px}body[data-v=hora] h2{font-size:1.15rem}body[data-v=hora] .stack{gap:8px}
+.hor{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hor button{display:grid;justify-items:center;padding:8px 4px;background:#fff;border:4px solid var(--linea);line-height:1.15}.hor b{font:800 min(2.3rem,12vw)/1.05 "Baloo 2",sans-serif}.hor .on.en{background:var(--fuc);border-color:var(--fuc);color:#fff}.hor .on.sa{background:var(--hoja);border-color:var(--hoja);color:#fff}
+.ops button,.gana b,.fila{font-family:"Baloo 2","Atkinson Hyperlegible",sans-serif}.ops button{font-weight:800;font-size:min(1.3rem,6vw);line-height:1}body[data-v=hora] .big{white-space:nowrap;font-size:min(1.5rem,7vw);min-height:68px;padding:8px 20px;justify-content:center;margin-top:4px}body[data-v=hora] [data-a=mas10]{min-height:50px;padding:4px}
+.cin{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cin button{font-size:min(1.15rem,5vw)}.cin button:last-child{font-size:min(.95rem,4.2vw)}.dos{grid-template-columns:1fr 1fr}.dos button{min-height:50px}
+.reloj{touch-action:none;user-select:none;position:relative;width:min(76vw,290px,max(250px,100dvh - 450px));aspect-ratio:1;margin:0 auto}.reloj svg{width:100%;height:100%}.reloj.min button{font-size:min(1.35rem,6.4vw)}.reloj button{position:absolute;transform:translate(-50%,-50%);width:18.6%;height:18.6%;min-height:0;padding:0;border-radius:50%;background:none;font:800 min(1.75rem,8vw)/1 "Baloo 2",sans-serif}.ent .reloj button[aria-pressed=true]{background:var(--fuc);color:#fff}.sal .reloj button[aria-pressed=true]{background:var(--hoja);color:#fff}.ops button:disabled{opacity:.3}.sal .ops button[aria-pressed=true]{background:var(--hoja);border-color:var(--hoja)}
 .fila{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;background:#fff;border:3px solid var(--linea)}
 .fila>span:last-child{text-align:right}.lista>span:last-child{white-space:nowrap;flex:none}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.cal b{font-size:.85rem;padding:4px 0}
@@ -77,7 +82,7 @@ const nomDia=s=>{const d=fecha(s);return cap(DIA[d.getDay()])+' '+d.getDate()+' 
 const horas=m=>{const h=Math.floor(m/60),r=m%60;return (h||!r?h+' h':'')+(h&&r?' ':'')+(r?r+' min':'')};
 const euro=n=>{const [a,b]=Math.abs(n).toFixed(2).split('.');return a.replace(/\B(?=(\d{3})+$)/g,'.')+(b==='00'?'':','+b)+' €'};
 const h12=m=>{const h=Math.floor(m/60);return (h>12?h-12:h)+':'+p2(m%60)};
-const parte=m=>m<720?'de la mañana':m<780?'del mediodía':m<1260?'de la tarde':'de la noche';
+const parte=m=>m<720?'de la mañana':'de la tarde';
 const sitio=j=>j.p+(j.x?', '+j.x:'');
 // Datos: un documento por mes; cada día se guarda sin tocar los demás
 let db=null,meses={},cfg={},listo=false,fallo='',S={v:'ini'},undo=null,tt,ocupado=false;
@@ -112,14 +117,18 @@ donde(){const n={};Object.keys(meses).sort().forEach(k=>listaDias(k).forEach(([s
  const lim=mueve(hoy(),-45),l=Object.keys(n).sort((a,b)=>(n[b].u>lim)-(n[a].u>lim)||n[b].c-n[a].c),ver=S.todos?[...l].sort((a,b)=>a.localeCompare(b,'es')):l.slice(0,8);
  return cab('¿Dónde?','atras')+'<p><b>'+nomDia(S.w.d)+'</b></p><div class="stack">'+ver.map((p,i)=>btn('sitio',esc(p),i%2?'big hoja':'big fuc',p)).join('')+(S.todos||l.length<9?'':btn('todos','Ver todos los sitios'))
  +'<div class="card stack"><label>Sitio nuevo<input id="nuevo" autocomplete="off" maxlength="60"></label>'+btn('nuevo','Usar este sitio','sol')+'</div></div>'},
-hora(){const f=S.w.f,b=f==='b',val=S.w[f],hh=val==null?null:Math.floor(val/60),mi=val==null?null:val%60,min=b?Math.floor(S.w.a/60):0;
- const hs=(a,z)=>{let r='';for(let h=a;h<=z;h++)if(h>=min)r+='<button data-a="h" data-v="'+h+'" aria-pressed="'+(h===hh)+'">'+(h>12?h-12:h)+'</button>';return r?'<div class="ops">'+r+'</div>':''};
- const m1=hs(6,11),ok=val!=null&&(!b||val>S.w.a);
- return cab(b?'¿A qué hora saliste?':'¿A qué hora entraste?','atras')+'<p><b>'+esc(S.w.p)+'</b></p>'+(m1?'<h2>Mañana</h2>'+m1:'')+'<h2>Desde las 12</h2>'+hs(12,22)
- +'<h2>Minutos</h2><div class="ops">'+[...new Set([0,10,15,20,30,40,45,50].concat(mi??[]))].sort((x,y)=>x-y).map(m=>'<button data-a="m" data-v="'+m+'" aria-pressed="'+(m===mi)+'"'+(val==null?' disabled style="opacity:.45"':'')+'>'+p2(m)+'</button>').join('')+'</div>'
- +(val!=null?'<p class="card gana"><b>'+h12(val)+' '+parte(val)+'</b></p>':'')+(ok?btn('sigue','Seguir','big fuc'):'<p>'+(val==null?'Toca la hora.':'Tiene que ser más tarde de las '+h12(S.w.a)+'.')+'</p>')},
+hora(){const w=S.w,b=w.f==='b',val=w[w.f],M=S.mi&&val!=null,hh=val==null?null:Math.floor(val/60),mi=val==null?null:val%60,ma=val!=null&&val<720;
+ const caja=(q,t)=>'<button data-a="cara" data-v="'+q+'" class="'+(q==='a'?'en':'sa')+(w.f===q?' on':'')+'"'+(q==='b'&&w.a==null?' disabled':'')+'><span>'+t+'</span><b>'+(w[q]==null?'?':h12(w[q]))+'</b><span>'+(w[q]==null?'':w[q]<720?'mañana':'tarde')+'</span></button>';
+ const ag=(c,g,l,a,col)=>'<line class="'+c+'" x1="0" y1="0" x2="'+(l*Math.sin(g*Math.PI/180)).toFixed(1)+'" y2="'+(-l*Math.cos(g*Math.PI/180)).toFixed(1)+'" stroke="'+col+'" stroke-width="'+a+'" stroke-linecap="round"/>',col=b?'#14663a':'#b00d68';
+ let n='',ra='';for(let h=1;h<=12;h++){const g=h*Math.PI/6,t=M?p2(h*5%60):h;n+='<button data-a="'+(M?'m':'r')+'" data-v="'+(M?h*5%60:h)+'" aria-label="'+(M?'Minuto ':'Las ')+t+'" aria-pressed="'+(M?mi===h*5%60:hh!=null&&(hh%12||12)===h)+'" style="left:'+(50+38.6*Math.sin(g)).toFixed(2)+'%;top:'+(50-38.6*Math.cos(g)).toFixed(2)+'%">'+t+'</button>'}
+ if(M)for(let k=0;k<60;k++)if(k%5)ra+='<line y1="-95" y2="-90" transform="rotate('+k*6+')" stroke="#2a0f33" stroke-width="1.6"/>';
+ return '<div class="barra"><button class="bl" data-a="atras" aria-label="Volver" style="font-size:1.6rem;padding:0 14px">←</button><h1>'+(M?'¿Y los minutos?':b?'¿A qué hora saliste?':'¿A qué hora entraste?')+'</h1></div><div class="hor">'+caja('a','Entré')+caja('b','Salí')+'</div><section class="stack '+(b?'sal':'ent')+'">'
+ +(val==null?'':'<div class="ops dos"><button data-a="modo" data-v="0" aria-pressed="'+!M+'">Hora: '+(hh%12||12)+'</button><button data-a="modo" data-v="1" aria-pressed="'+M+'">Minutos: '+p2(mi)+'</button></div>')
+ +'<div class="reloj'+(M?' min':'')+'"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="98" fill="#fff" stroke="'+col+'" stroke-width="4"/>'+ra+(val==null?'':ag('ah',(hh%12+mi/60)*30,33,7,M?'#b9a3b8':'#2a0f33')+ag('am',mi*6,M?62:50,M?6:4,M?col:'#2a0f33'))+'<circle r="6" fill="#2a0f33"/></svg>'+n+'</div>'
+ +(val==null?'<p style="text-align:center"><b>Toca un número del reloj</b></p>':M?'<div class="ops dos"><button data-a="uno" data-v="-1">− 1 minuto</button><button data-a="uno" data-v="1">+ 1 minuto</button></div>':'<div class="ops dos"><button data-a="md" data-v="1" aria-pressed="'+ma+'">Mañana</button><button data-a="md" data-v="0" aria-pressed="'+!ma+'">Tarde</button></div>')+'</section>'
+ +(val!=null?btn('sigue',b?'Listo':'Ahora, la salida','big '+(b?'hoja':'fuc')):'')},
 conf(){const w=S.w,m=w.b-w.a,d=dia(w.d),ch=d&&d.jobs.some((j,i)=>i!==w.i&&j.a!=null&&j.a<w.b&&w.a<j.b);const f=(t,v,q)=>'<button class="fila" data-a="paso" data-v="'+q+'"><span>'+t+'</span><span>'+v+' ✎</span></button>';
- return cab('¿Está bien?','atras')+'<div class="stack">'+f('Día',nomDia(w.d),'cuando')+f('Sitio',esc(w.p),'donde')+f('Entrada',h12(w.a),'a')+f('Salida',h12(w.b),'b')
+ return cab('¿Está bien?','atras')+'<div class="stack">'+f('Día',nomDia(w.d),'cuando')+f('Sitio',esc(w.p),'donde')+f('Entré',h12(w.a)+' '+parte(w.a),'a')+f('Salí',h12(w.b)+' '+parte(w.b),'b')
  +'<label>Piso o casa (si quieres)<input id="det" maxlength="60" autocomplete="off" value="'+esc(w.x)+'"></label><section class="card gana"><p class="num">'+horas(m)+'</p></section>'
  +(ch?'<p class="card av"><b>Ojo: ese día ya tienes otro sitio a esa misma hora.</b></p>':'')+btn('guardar','Guardar','big fuc')+'</div>'},
 dia(){const s=S.d,d=dia(s);let r=cab(nomDia(s),'ir',S.de||'dias');
@@ -158,8 +167,8 @@ const cuadra=d=>d.jobs.reduce((a,j)=>a+j.m,0)-(d.c?30:0)===d.t;
 const detalle=d=>d.jobs.map(j=>'- '+j.p+(j.x?' ('+j.x+')':'')+(cuadra(d)?': '+horas(j.m):'')).join('\n')+(cuadra(d)&&d.c?'\n- Comida: menos 30 min':'');
 const dif=k=>Math.round((gan(k)-cobr(k))*100)/100,frase=f=>f>=1?'Faltan':f<=-1?'De más':'';
 const txCuenta=k=>{const p=cobr(k),f=dif(k);return 'Hola'+(cfg.jefa?', '+cfg.jefa:'')+'. Te paso mis horas de '+nomMes(k).toLowerCase()+(cfg.nombre?' ('+cfg.nombre+')':'')+':\n\n'+listaDias(k).filter(([,d])=>!d.off).map(([s,d])=>'*'+nomDia(s).replace(/ de .*/,'')+': '+horas(red(d.t))+'*\n'+detalle(d)).join('\n')+'\n\n*Total: '+horas(tot(k))+' x '+euro(precio())+' = '+euro(gan(k))+'*'+(p?'\nRecibido: '+euro(p)+(frase(f)?'\n*'+frase(f)+': '+euro(f)+'*':''):'')+(p&&f>=1?'\n\n¿Lo puedes revisar, por favor?':'')};
-function pinta(top){app.innerHTML=fallo&&!listo?'<p class="card av" style="margin-top:14px"><b>'+esc(fallo)+'</b></p>':!listo?'<p class="card" style="margin-top:14px">Abriendo tu cuaderno…</p>':V[S.v]();if(top)scrollTo(0,0)}
-const ir=(v,o={})=>{S={...S,bor:null,bp:null,todos:false,...o,v};$('#toast').hidden=true;pinta(1)};
+function pinta(top){document.body.dataset.v=listo?S.v:'';app.innerHTML=fallo&&!listo?'<p class="card av" style="margin-top:14px"><b>'+esc(fallo)+'</b></p>':!listo?'<p class="card" style="margin-top:14px">Abriendo tu cuaderno…</p>':V[S.v]();if(top)scrollTo(0,0)}
+const ir=(v,o={})=>{S={...S,bor:null,bp:null,todos:false,mi:0,...o,v};$('#toast').hidden=true;pinta(1)};
 const num=s=>{const n=parseFloat(String(s).replace(/\s|€/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN};
 const copiaTxt=()=>JSON.stringify({app:'mis-horas',fecha:hoy(),meses,ajustes:cfg});let toques=0,tq;
 async function copia(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(!ok)return ir('texto',{tx:t})}toast('Copiado. Ya puedes pegarlo.')}
@@ -175,8 +184,11 @@ dia(s){S.w={...S.w,d:s};sig()},otrodia(){const s=$('#otro').value;if(!s||s>hoy()
 async libre(s){const d=dia(s);if(d&&d.jobs.length)return toast('Ese día tiene trabajo apuntado. Bórralo primero.');if(await cambia(s,{off:true,t:0,c:0,jobs:[]},'Apuntado: no trabajaste.'))S.v==='dia'?pinta():(ir('ini'),$('#toast').hidden=false)},
 async borradia(s){if(await cambia(s,null,'Marca quitada.'))pinta()},
 todos(){S.todos=true;pinta(1)},sitio(p){if(S.w.p!==p)S.w.x='';S.w.p=p;sig()},nuevo(){const p=$('#nuevo').value.trim();if(!p)return toast('Escribe el nombre del sitio.');A.sitio(p)},
-h(v){const w=S.w,o=w[w.f];w[w.f]=v*60+(o==null?0:o%60);const y=scrollY;pinta();scrollTo(0,y)},m(v){const w=S.w;w[w.f]=Math.floor(w[w.f]/60)*60+ +v;const y=scrollY;pinta();scrollTo(0,y)},
-sigue:()=>sig(),paso(q){S.w.x=$('#det').value.trim();if(q==='a'||q==='b'){S.w.f=q;ir('hora')}else ir(q)},
+r(n){const w=S.w,o=w[w.f],h=n%12,am=o!=null?o<720:w.f==='b'?h*60>w.a:h>=6;w[w.f]=(am?h:h+12)*60+(o==null?0:o%60);S.mi=1;pinta(1)},
+md(v){const w=S.w,t=w[w.f];if((t<720)===(v==='1'))return;w[w.f]=t<720?t+720:t-720;pinta(1)},
+m(v){const w=S.w;w[w.f]=Math.floor(w[w.f]/60)*60+ +v;pinta(1)},uno(v){const w=S.w,t=w[w.f];w[w.f]=Math.floor(t/60)*60+(t%60+ +v+60)%60;pinta(1)},
+modo(v){S.mi=+v;pinta(1)},cara(q){S.w.f=q;S.mi=0;pinta(1)},
+sigue(){const w=S.w;if(w.b!=null&&w.f==='b'&&w.b<=w.a)return toast('La salida ('+h12(w.b)+' '+parte(w.b)+') tiene que ser después de la entrada ('+h12(w.a)+' '+parte(w.a)+').');sig()},paso(q){S.w.x=$('#det').value.trim();if(q==='a'||q==='b'){S.w.f=q;ir('hora')}else ir(q)},
 atras(){const w=S.w,v=S.v;if(v==='conf')return w.i!=null?ir('dia',{d:w.od}):(w.f='b',ir('hora'));if(v==='hora'&&w.f==='b'){w.f='a';return ir('hora')}if(v==='hora')return ir('donde');ir('cuando')},
 async guardar(){const w=S.w,j={p:w.p,x:$('#det').value.trim(),a:w.a,b:w.b,m:w.b-w.a};w.x=j.x;
  const mover=w.i!=null&&w.od!==w.d,d=clon(dia(w.d)||{off:false,t:0,c:0,jobs:[],n:''});d.off=false;
@@ -208,7 +220,15 @@ async guardapago(){const e=num($('#imp').value),k=$('#pm').value;if(!(e>0))retur
 borrap(id){S.bp=id;const y=scrollY;pinta();scrollTo(0,y)},async siborrap(id){const [k,i]=id.split('|'),a=mes(k).pagos;S.bp=null;if(await guarda(k,{pagos:a.filter((_,n)=>n!==+i)})){pinta();toast('Pago borrado.',()=>guarda(k,{pagos:a}))}},
 async guardacfg(){const r=num($('#cr').value);if(!(r>0))return toast('El precio no es válido.');const c={rate:r,redondeo:$('#cx').checked,nombre:$('#cn').value.trim(),jefa:$('#cj').value.trim(),u:Date.now()};try{await db.doc('ajustes/general').set(c);cfg=c;ir('ini');toast('Guardado.')}catch(e){toast('No se ha guardado. Prueba otra vez.')}}
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){e.preventDefault();A[b.dataset.a](b.dataset.v)}});
+// Arrastrar la aguja: se mueve sola y al soltar se queda en ese número o minuto exacto
+let arr=null,saltar=0;
+const angulo=e=>{const c=arr.el.getBoundingClientRect(),x=e.clientX-c.left-c.width/2,y=e.clientY-c.top-c.height/2;return (Math.atan2(x,-y)*180/Math.PI+360)%360};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.reloj');if(!el)return;const c=el.getBoundingClientRect();arr={el,x:e.clientX,y:e.clientY,mv:!e.target.closest('button')&&Math.hypot(e.clientX-c.left-c.width/2,e.clientY-c.top-c.height/2)>c.width*.12};saltar=0});
+document.addEventListener('pointermove',e=>{if(!arr)return;if(!arr.mv&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<12)return;arr.mv=arr.gi=true;const g=angulo(e),M=arr.el.classList.contains('min'),q=M?Math.round(g/6)%60*6:Math.round(g/30)%12*30,l=arr.el.querySelector(M?'.am':'.ah'),R=M?62:33;if(l){l.setAttribute('x2',R*Math.sin(q*Math.PI/180));l.setAttribute('y2',-R*Math.cos(q*Math.PI/180))}
+ if(M){const w=S.w,b=document.querySelector('.hor .on b');b.textContent=h12(Math.floor(w[w.f]/60)*60+q/6)}});
+document.addEventListener('pointerup',e=>{if(!arr)return;const a=arr;if(a.mv&&S.v==='hora'){const g=angulo(e);saltar=Date.now();a.el.classList.contains('min')?A.m(Math.round(g/6)%60):A.r(Math.round(g/30)%12||12)}arr=null});
+document.addEventListener('pointercancel',()=>{if(arr?.gi)pinta();arr=null});
+document.addEventListener('click',e=>{if(Date.now()-saltar<350&&e.target.closest('.reloj'))return;const b=e.target.closest('[data-a]');if(b&&!b.disabled){e.preventDefault();A[b.dataset.a](b.dataset.v)}});
 try{document.documentElement.dataset.k=localStorage.getItem('k')||0}catch(e){}
 const quieto=()=>['conf','donde','cuando','pago','ajustes','hora','oculto'].includes(S.v);
 // Copia en internet: se junta día a día y gana siempre el cambio más nuevo
