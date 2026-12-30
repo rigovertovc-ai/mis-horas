@@ -36,34 +36,18 @@ svg{display:block}
 <style>
 #bienvenida{display:none}
 @media screen and (prefers-reduced-motion:no-preference){
- #bienvenida{display:block;position:fixed;inset:0;z-index:20;visibility:hidden;animation:mhFin 2.04s linear;touch-action:manipulation}
- #bienvenida::before{content:"";position:absolute;inset:0;background:var(--bg);animation:mhFondo .51s 1.52s ease-in-out both}
- #bienvenida strong{position:absolute;top:54%;left:0;right:0;text-align:center;color:var(--ink);font:800 min(12vw,48px)/1.1 "Baloo 2",sans-serif;animation:mhTitulo 1.38s ease-in-out both}
- #bienvenida svg{position:absolute;top:41.56%;left:50%;width:162px;height:162px;transform:translate(-50%,-50%);animation:mhVuelo .85s 1.08s ease-in-out both;overflow:visible}
- #bienvenida .corola{animation:mhGiro .85s ease-in-out both}
- #bienvenida .petalo{animation:mhAbrir .56s ease-in-out both;animation-delay:var(--retardo)}
- @keyframes mhAbrir{0%{transform:scale(.52,.32)}80%{transform:scale(1,1.035)}100%{transform:scale(1)}}
- @keyframes mhGiro{from{transform:rotate(-15.5deg)}to{transform:rotate(0)}}
- @keyframes mhTitulo{0%,20%{opacity:0;transform:translateY(12px)}51%,76%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+ #bienvenida{display:block;position:fixed;inset:0;z-index:20;visibility:hidden;animation:mhFin .99s linear;touch-action:manipulation}
+ #bienvenida::before{content:"";position:absolute;inset:0;background:var(--bg);animation:mhFondo .33s .66s ease-in-out both}
+ #bienvenida strong{position:absolute;top:calc(50% + min(24vw,88px));left:0;right:0;text-align:center;color:var(--ink);font:800 min(12vw,43px)/1.1 "Baloo 2",sans-serif;animation:mhTitulo .51s ease-in-out both}
+ #bienvenida svg{position:absolute;top:50%;left:50%;width:132px;height:132px;transform:translate(-50%,-50%);animation:mhVuelo .59s .28s ease-in-out both;overflow:visible}
+ @keyframes mhTitulo{0%,100%{opacity:0}45%,55%{opacity:1}}
  @keyframes mhFondo{from{opacity:1}to{opacity:0}}
- @keyframes mhVuelo{to{transform:translate(-50%,-50%) translate(max(-4.0625vw,-26px),0) scale(.51852);left:calc(50% + min(0px,26px - 4.0625vw));top:max(80px,12.5vw)}}
- @keyframes mhFin{0%,95%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0}}
+ @keyframes mhVuelo{to{left:calc(50% - max(26px,4.0625vw));top:max(80px,12.5vw);height:max(84px,13.125vw);width:max(84px,13.125vw)}}
+ @keyframes mhFin{0%,88%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0}}
 }
 </style>
 <div id="bienvenida" aria-hidden="true">
-<svg viewBox="-52 -52 104 104">
-<g class="corola" fill="#fff" stroke="#e3cfe0" stroke-width="2">
-<g transform="rotate(0)"><g class="petalo" style="--retardo:0ms"><use href="#pe"/></g></g>
-<g transform="rotate(45)"><g class="petalo" style="--retardo:27ms"><use href="#pe"/></g></g>
-<g transform="rotate(90)"><g class="petalo" style="--retardo:54ms"><use href="#pe"/></g></g>
-<g transform="rotate(135)"><g class="petalo" style="--retardo:81ms"><use href="#pe"/></g></g>
-<g transform="rotate(180)"><g class="petalo" style="--retardo:108ms"><use href="#pe"/></g></g>
-<g transform="rotate(225)"><g class="petalo" style="--retardo:135ms"><use href="#pe"/></g></g>
-<g transform="rotate(270)"><g class="petalo" style="--retardo:162ms"><use href="#pe"/></g></g>
-<g transform="rotate(315)"><g class="petalo" style="--retardo:189ms"><use href="#pe"/></g></g>
-</g>
-<circle r="15" fill="#ffc928"/><path d="M-15 0A15 15 0 0 0 15 0Z" fill="#f0a500"/>
-</svg>
+<svg viewBox="0 0 104 104"><use href="#mar" width="104" height="104"/></svg>
 <strong>Mis horas</strong>
 </div>
 <script>
@@ -72,7 +56,7 @@ svg{display:block}
  const cerrar=()=>entrada.remove();
  entrada.addEventListener('click',cerrar,{once:true});
  entrada.addEventListener('animationend',e=>{if(e.animationName==='mhFin')cerrar()});
- setTimeout(cerrar,2400);
+ setTimeout(cerrar,1300);
 })();
 </script>
 <!-- Fin de entrada -->
